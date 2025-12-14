@@ -4,12 +4,11 @@ ENV DEBIAN_FRONTEND=noninteractive
 WORKDIR /workspace
 
 # -------------------------
-# System packages
+# System dependencies
 # -------------------------
 RUN apt-get update && apt-get install -y \
     git \
     wget \
-    unzip \
     curl \
     python3-pip \
     && rm -rf /var/lib/apt/lists/*
@@ -23,10 +22,23 @@ RUN pip install --upgrade pip && \
     pip install -r /workspace/ComfyUI/requirements.txt
 
 # -------------------------
-# Install rgthree-comfy custom node
+# Install ComfyUI Manager
+# -------------------------
+RUN git clone https://github.com/ltdrdata/ComfyUI-Manager.git \
+    /workspace/ComfyUI/custom_nodes/ComfyUI-Manager
+
+# -------------------------
+# Install rgthree-comfy
 # -------------------------
 RUN git clone https://github.com/rgthree/rgthree-comfy.git \
     /workspace/ComfyUI/custom_nodes/rgthree-comfy
+
+# -------------------------
+# Pre-download checkpoint (BUILD TIME)
+# -------------------------
+RUN mkdir -p /workspace/ComfyUI/models/checkpoints && \
+    wget -O /workspace/ComfyUI/models/checkpoints/checkpoint.safetensors \
+    https://huggingface.co/throwaway8463/LoRAs/resolve/main/checkpoint.safetensors
 
 # -------------------------
 # Install Jupyter
